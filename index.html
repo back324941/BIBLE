@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>生命讀經＋聖經進度規劃器</title>
+<style>
+:root{--bg:#f7f3ea;--card:#fffaf2;--ink:#3a2b1f;--muted:#806b55;--brand:#8b5e34;--line:#e6d7c3;--soft:#efe2cf;--ok:#416b3a;--warn:#a15c16}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink)}header{position:sticky;top:0;z-index:10;background:rgba(247,243,234,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 14px}.wrap{max-width:980px;margin:auto;padding:16px}.title{font-size:22px;font-weight:900}.sub{font-size:13px;color:var(--muted);margin-top:3px}.grid{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:860px){.grid{grid-template-columns:340px 1fr}}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 3px 14px rgba(0,0,0,.05)}h2{font-size:18px;margin:0 0 12px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}label{display:block;font-size:13px;font-weight:800;margin:12px 0 6px}input,select,textarea,button{width:100%;font-size:16px;border-radius:12px;border:1px solid #d8c7ae;padding:10px;background:white;color:var(--ink)}button{background:var(--brand);color:white;border:none;font-weight:900;cursor:pointer}button.secondary{background:#eadcc8;color:var(--ink)}button.danger{background:#9b3f2f}.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.booklist{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:white;padding:8px}.bookitem{display:flex;gap:8px;align-items:center;padding:7px;border-bottom:1px solid #f0e7da}.bookitem:last-child{border-bottom:0}.bookitem input{width:auto}.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:var(--soft);font-size:12px;margin-left:4px}.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat div{background:white;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:20px}.progressbar{height:12px;background:#eadcc8;border-radius:999px;overflow:hidden}.progressbar span{display:block;height:100%;background:var(--ok);width:0}.tabs{display:flex;gap:8px;margin-bottom:12px;position:sticky;top:68px;background:var(--bg);padding:8px 0;z-index:5}.tabs button{padding:9px;font-size:14px}.tabs button.active{outline:3px solid rgba(139,94,52,.25)}.day{background:white;border:1px solid var(--line);border-radius:15px;padding:12px;margin-bottom:10px}.dayHead{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:900}.small{font-size:13px;color:var(--muted)}.task{display:grid;grid-template-columns:28px 1fr;gap:8px;margin-top:10px;align-items:start}.task input{width:20px;height:20px}.doneText{text-decoration:line-through;opacity:.55}.links a{display:inline-block;margin:5px 6px 0 0;color:#6b431f;text-decoration:none;background:#f2e7d8;border-radius:999px;padding:4px 9px;font-size:13px}.recordTable{width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden}.recordTable th,.recordTable td{border-bottom:1px solid var(--line);padding:9px;text-align:left;font-size:14px}.recordTable th{background:var(--soft)}.notice{background:#fff3d8;border:1px solid #e7c681;padding:10px;border-radius:12px;color:#6c4619;font-size:13px}.hidden{display:none}.today{border:2px solid var(--brand)}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding:0"><div class="title">生命讀經＋聖經進度規劃器</div><div class="sub">可選書卷｜每日 2 篇方案 A｜混合版聖經進度｜完成記錄表</div></div></header>
+<div class="wrap grid">
+  <aside class="card">
+    <h2>設定</h2>
+    <label>開始日期</label><input id="startDate" type="date">
+    <div class="row"><div><label>每日生命讀經篇數</label><input id="perDay" type="number" min="1" value="2"></div><div><label>從第幾天顯示</label><input id="jumpDay" type="number" min="1" value="1"></div></div>
+    <label>休息日</label>
+    <div class="row3"><label><input type="checkbox" class="rest" value="0"> 週日</label><label><input type="checkbox" class="rest" value="6"> 週六</label><label><input type="checkbox" id="skipRest"> 跳過休息日</label></div>
+    <label>選擇要讀的書卷</label>
+    <div class="btns"><button class="secondary" onclick="selectGroup('all')">全選</button><button class="secondary" onclick="selectGroup('none')">清除</button><button class="secondary" onclick="selectGroup('ot')">舊約</button><button class="secondary" onclick="selectGroup('nt')">新約</button></div>
+    <div id="bookList" class="booklist"></div>
+    <button onclick="generatePlan()">產生／更新進度表</button>
+    <div class="btns"><button class="secondary" onclick="exportData()">匯出備份</button><button class="secondary" onclick="document.getElementById('importFile').click()">匯入備份</button></div>
+    <input id="importFile" class="hidden" type="file" accept="application/json" onchange="importData(event)">
+    <div class="btns"><button class="danger" onclick="resetDone()">清除完成記錄</button><button class="secondary" onclick="window.print()">列印</button></div>
+    <p class="notice">聖經進度採「混合版」：先按各卷章數平均對應生命讀經篇數；若你日後知道某篇實際經文範圍，可在程式資料中的 customBibleRange 手動校正。</p>
+  </aside>
+  <main>
+    <div class="card">
+      <div class="tabs"><button id="tabToday" class="active" onclick="showTab('today')">今日</button><button id="tabPlan" onclick="showTab('plan')">全部進度</button><button id="tabRecord" onclick="showTab('record')">讀完記錄表</button></div>
+      <div class="stat"><div><b id="doneCount">0</b><span class="small">已完成篇</span></div><div><b id="totalCount">0</b><span class="small">總篇數</span></div><div><b id="finishDate">-</b><span class="small">預計完成</span></div></div>
+      <div class="progressbar"><span id="bar"></span></div>
+    </div>
+    <section id="viewToday" class="card" style="margin-top:14px"><h2>今日應讀</h2><div id="todayBox"></div></section>
+    <section id="viewPlan" class="card hidden" style="margin-top:14px"><h2>全部進度</h2><div id="planBox"></div></section>
+    <section id="viewRecord" class="card hidden" style="margin-top:14px"><h2>讀完記錄表</h2><div id="recordBox"></div></section>
+  </main>
+</div>
+<script>
+// lifeCount 可日後自行校正；urlCode/width 用來產生生命讀經連結。
+const BOOKS = [
+{t:'ot',name:'創世記',abbr:'創',chapters:50,lifeCount:120,urlCode:'gen',width:3,bibleId:'001'},
+{t:'ot',name:'出埃及記',abbr:'出',chapters:40,lifeCount:185,urlCode:'ex',width:3,bibleId:'002'},
+{t:'ot',name:'利未記',abbr:'利',chapters:27,lifeCount:64,urlCode:'lev',width:3,bibleId:'003'},
+{t:'ot',name:'民數記',abbr:'民',chapters:36,lifeCount:53,urlCode:'num',width:3,bibleId:'004'},
+{t:'ot',name:'申命記',abbr:'申',chapters:34,lifeCount:30,urlCode:'deut',width:3,bibleId:'005'},
+{t:'ot',name:'約書亞記',abbr:'書',chapters:24,lifeCount:15,urlCode:'josh',width:3,bibleId:'006'},
+{t:'ot',name:'士師記',abbr:'士',chapters:21,lifeCount:10,urlCode:'judg',width:3,bibleId:'007'},
+{t:'ot',name:'路得記',abbr:'得',chapters:4,lifeCount:8,urlCode:'ruth',width:3,bibleId:'008'},
+{t:'ot',name:'撒母耳記',abbr:'撒',chapters:55,lifeCount:38,urlCode:'1-2sam',width:3,bibleId:'009'},
+{t:'ot',name:'列王紀',abbr:'王',chapters:47,lifeCount:23,urlCode:'1-2king',width:3,bibleId:'011'},
+{t:'ot',name:'歷代志',abbr:'代',chapters:65,lifeCount:13,urlCode:'1-2chr',width:3,bibleId:'013'},
+{t:'ot',name:'以斯拉記',abbr:'拉',chapters:10,lifeCount:5,urlCode:'ezra',width:3,bibleId:'015'},
+{t:'ot',name:'尼希米記',abbr:'尼',chapters:13,lifeCount:5,urlCode:'neh',width:3,bibleId:'016'},
+{t:'ot',name:'以斯帖記',abbr:'斯',chapters:10,lifeCount:3,urlCode:'esth',width:3,bibleId:'017'},
+{t:'ot',name:'約伯記',abbr:'伯',chapters:42,lifeCount:38,urlCode:'job',width:3,bibleId:'018'},
+{t:'ot',name:'詩篇',abbr:'詩',chapters:150,lifeCount:45,urlCode:'psa',width:3,bibleId:'019'},
+{t:'ot',name:'箴言',abbr:'箴',chapters:31,lifeCount:10,urlCode:'prov',width:3,bibleId:'020'},
+{t:'ot',name:'傳道書',abbr:'傳',chapters:12,lifeCount:2,urlCode:'eccl',width:3,bibleId:'021'},
+{t:'ot',name:'雅歌',abbr:'歌',chapters:8,lifeCount:10,urlCode:'sos',width:3,bibleId:'022'},
+{t:'ot',name:'以賽亞書',abbr:'賽',chapters:66,lifeCount:54,urlCode:'isa',width:3,bibleId:'023'},
+{t:'ot',name:'耶利米書',abbr:'耶',chapters:52,lifeCount:40,urlCode:'jer',width:3,bibleId:'024'},
+{t:'ot',name:'耶利米哀歌',abbr:'哀',chapters:5,lifeCount:5,urlCode:'lam',width:3,bibleId:'025'},
+{t:'ot',name:'以西結書',abbr:'結',chapters:48,lifeCount:27,urlCode:'ezek',width:3,bibleId:'026'},
+{t:'ot',name:'但以理書',abbr:'但',chapters:12,lifeCount:17,urlCode:'dan',width:3,bibleId:'027'},
+{t:'ot',name:'何西阿書',abbr:'何',chapters:14,lifeCount:8,urlCode:'hosea',width:3,bibleId:'028'},
+{t:'ot',name:'約珥書',abbr:'珥',chapters:3,lifeCount:7,urlCode:'joel',width:3,bibleId:'029'},
+{t:'ot',name:'阿摩司書',abbr:'摩',chapters:9,lifeCount:6,urlCode:'amos',width:3,bibleId:'030'},
+{t:'ot',name:'俄巴底亞書',abbr:'俄',chapters:1,lifeCount:2,urlCode:'obad',width:3,bibleId:'031'},
+{t:'ot',name:'約拿書',abbr:'拿',chapters:4,lifeCount:2,urlCode:'jonah',width:3,bibleId:'032'},
+{t:'ot',name:'彌迦書',abbr:'彌',chapters:7,lifeCount:4,urlCode:'micah',width:3,bibleId:'033'},
+{t:'ot',name:'那鴻書',abbr:'鴻',chapters:3,lifeCount:2,urlCode:'nahum',width:3,bibleId:'034'},
+{t:'ot',name:'哈巴谷書',abbr:'哈',chapters:3,lifeCount:3,urlCode:'hab',width:3,bibleId:'035'},
+{t:'ot',name:'西番雅書',abbr:'番',chapters:3,lifeCount:2,urlCode:'zeph',width:3,bibleId:'036'},
+{t:'ot',name:'哈該書',abbr:'該',chapters:2,lifeCount:2,urlCode:'hag',width:3,bibleId:'037'},
+{t:'ot',name:'撒迦利亞書',abbr:'亞',chapters:14,lifeCount:15,urlCode:'zech',width:3,bibleId:'038'},
+{t:'ot',name:'瑪拉基書',abbr:'瑪',chapters:4,lifeCount:4,urlCode:'mal',width:3,bibleId:'039'},
+{t:'nt',name:'馬太福音',abbr:'太',chapters:28,lifeCount:72,urlCode:'matt',width:2,bibleId:'026'},
+{t:'nt',name:'馬可福音',abbr:'可',chapters:16,lifeCount:70,urlCode:'mark',width:2,bibleId:'027'},
+{t:'nt',name:'路加福音',abbr:'路',chapters:24,lifeCount:79,urlCode:'luke',width:2,bibleId:'028'},
+{t:'nt',name:'約翰福音',abbr:'約',chapters:21,lifeCount:51,urlCode:'john',width:2,bibleId:'029'},
+{t:'nt',name:'使徒行傳',abbr:'徒',chapters:28,lifeCount:72,urlCode:'acts',width:2,bibleId:'030'},
+{t:'nt',name:'羅馬書',abbr:'羅',chapters:16,lifeCount:69,urlCode:'rom',width:2,bibleId:'031'},
+{t:'nt',name:'哥林多前書',abbr:'林前',chapters:16,lifeCount:69,urlCode:'1cor',width:2,bibleId:'032'},
+{t:'nt',name:'哥林多後書',abbr:'林後',chapters:13,lifeCount:59,urlCode:'2cor',width:2,bibleId:'033'},
+{t:'nt',name:'加拉太書',abbr:'加',chapters:6,lifeCount:46,urlCode:'gal',width:2,bibleId:'034'},
+{t:'nt',name:'以弗所書',abbr:'弗',chapters:6,lifeCount:97,urlCode:'eph',width:2,bibleId:'035'},
+{t:'nt',name:'腓立比書',abbr:'腓',chapters:4,lifeCount:62,urlCode:'phil',width:2,bibleId:'036'},
+{t:'nt',name:'歌羅西書',abbr:'西',chapters:4,lifeCount:65,urlCode:'col',width:2,bibleId:'037'},
+{t:'nt',name:'帖撒羅尼迦前書',abbr:'帖前',chapters:5,lifeCount:23,urlCode:'1thes',width:2,bibleId:'038'},
+{t:'nt',name:'帖撒羅尼迦後書',abbr:'帖後',chapters:3,lifeCount:7,urlCode:'2thes',width:2,bibleId:'039'},
+{t:'nt',name:'提摩太前書',abbr:'提前',chapters:6,lifeCount:12,urlCode:'1tim',width:2,bibleId:'040'},
+{t:'nt',name:'提摩太後書',abbr:'提後',chapters:4,lifeCount:8,urlCode:'2tim',width:2,bibleId:'041'},
+{t:'nt',name:'提多書',abbr:'多',chapters:3,lifeCount:6,urlCode:'titus',width:2,bibleId:'042'},
+{t:'nt',name:'腓利門書',abbr:'門',chapters:1,lifeCount:2,urlCode:'philem',width:2,bibleId:'043'},
+{t:'nt',name:'希伯來書',abbr:'來',chapters:13,lifeCount:69,urlCode:'heb',width:2,bibleId:'044'},
+{t:'nt',name:'雅各書',abbr:'雅',chapters:5,lifeCount:14,urlCode:'james',width:2,bibleId:'045'},
+{t:'nt',name:'彼得前書',abbr:'彼前',chapters:5,lifeCount:34,urlCode:'1pet',width:2,bibleId:'046'},
+{t:'nt',name:'彼得後書',abbr:'彼後',chapters:3,lifeCount:13,urlCode:'2pet',width:2,bibleId:'047'},
+{t:'nt',name:'約翰一書',abbr:'約壹',chapters:5,lifeCount:40,urlCode:'1john',width:2,bibleId:'048'},
+{t:'nt',name:'約翰二書',abbr:'約貳',chapters:1,lifeCount:2,urlCode:'2john',width:2,bibleId:'049'},
+{t:'nt',name:'約翰三書',abbr:'約參',chapters:1,lifeCount:2,urlCode:'3john',width:2,bibleId:'050'},
+{t:'nt',name:'猶大書',abbr:'猶',chapters:1,lifeCount:5,urlCode:'jude',width:2,bibleId:'051'},
+{t:'nt',name:'啟示錄',abbr:'啟',chapters:22,lifeCount:68,urlCode:'rev',width:2,bibleId:'052'}
+];
+const customBibleRange = {}; // 例：customBibleRange['馬太福音-1']='馬太福音 1:1-17';
+let state = JSON.parse(localStorage.getItem('lsPlannerState')||'{}');
+state.done = state.done || {};
+state.selected = state.selected || BOOKS.map(b=>b.name);
+let currentPlan=[];
+function pad(n,w){return String(n).padStart(w,'0')}
+function fmtDate(d){return d.toISOString().slice(0,10)}
+function addDays(d,n){let x=new Date(d);x.setDate(x.getDate()+n);return x}
+function lifeUrl(book,lesson){return `https://www.lsmchinese.org/lifestudy/${book.urlCode}${pad(lesson,book.width)}.html`}
+function bibleUrl(book){return `https://recoveryversion.com.tw/Style0A/${book.bibleId}/bible_menu.php`}
+function bibleRange(book,lesson){
+ const key=book.name+'-'+lesson;if(customBibleRange[key])return customBibleRange[key];
+ const start=Math.floor((lesson-1)*book.chapters/book.lifeCount)+1;
+ const end=Math.floor(lesson*book.chapters/book.lifeCount);
+ const realEnd=Math.max(start, Math.min(book.chapters,end));
+ return `${book.name} ${start}${realEnd>start?'～'+realEnd:''} 章`;
+}
+function renderBooks(){const box=document.getElementById('bookList');box.innerHTML='';BOOKS.forEach(b=>{const div=document.createElement('div');div.className='bookitem';div.innerHTML=`<input type="checkbox" class="bookCheck" value="${b.name}" ${state.selected.includes(b.name)?'checked':''}><span>${b.name}</span><span class="pill">${b.lifeCount}篇</span>`;box.appendChild(div);});}
+function selectGroup(g){document.querySelectorAll('.bookCheck').forEach(c=>{const b=BOOKS.find(x=>x.name===c.value);c.checked=g==='all'||(g==='ot'&&b.t==='ot')||(g==='nt'&&b.t==='nt');if(g==='none')c.checked=false;});}
+function generatePlan(){
+ state.startDate=document.getElementById('startDate').value;state.perDay=Number(document.getElementById('perDay').value||2);state.skipRest=document.getElementById('skipRest').checked;state.rest=[...document.querySelectorAll('.rest:checked')].map(x=>Number(x.value));state.selected=[...document.querySelectorAll('.bookCheck:checked')].map(x=>x.value);localStorage.setItem('lsPlannerState',JSON.stringify(state));
+ let lessons=[];BOOKS.filter(b=>state.selected.includes(b.name)).forEach(b=>{for(let i=1;i<=b.lifeCount;i++)lessons.push({book:b,lesson:i,key:b.name+'-'+i,range:bibleRange(b,i),lifeUrl:lifeUrl(b,i),bibleUrl:bibleUrl(b)});});
+ currentPlan=[];let date=new Date(state.startDate);let day=1;for(let i=0;i<lessons.length;){if(state.skipRest && state.rest.includes(date.getDay())){date=addDays(date,1);continue}const items=lessons.slice(i,i+state.perDay);currentPlan.push({day,date:fmtDate(date),items});i+=state.perDay;day++;date=addDays(date,1);}renderAll();}
+function isDone(k){return !!state.done[k]}
+function toggle(k,checked){state.done[k]=checked?new Date().toISOString():false;localStorage.setItem('lsPlannerState',JSON.stringify(state));renderAll();}
+function renderDay(d){const today=fmtDate(new Date());return `<div class="day ${d.date===today?'today':''}"><div class="dayHead"><span>第 ${d.day} 天｜${d.date}</span><span class="small">${d.items.length} 篇</span></div>${d.items.map(it=>`<div class="task"><input type="checkbox" ${isDone(it.key)?'checked':''} onchange="toggle('${it.key}',this.checked)"><div class="${isDone(it.key)?'doneText':''}"><b>${it.book.name}生命讀經 第 ${it.lesson} 篇</b><div class="small">聖經進度：${it.range}</div><div class="links"><a href="${it.lifeUrl}" target="_blank">開啟生命讀經</a><a href="${it.bibleUrl}" target="_blank">開啟恢復本聖經</a></div></div></div>`).join('')}</div>`}
+function renderAll(){const total=currentPlan.flatMap(d=>d.items).length;const done=currentPlan.flatMap(d=>d.items).filter(it=>isDone(it.key)).length;document.getElementById('doneCount').textContent=done;document.getElementById('totalCount').textContent=total;document.getElementById('bar').style.width=total?done/total*100+'%':'0%';document.getElementById('finishDate').textContent=currentPlan.length?currentPlan[currentPlan.length-1].date:'-';
+ const today=fmtDate(new Date());let todayObj=currentPlan.find(d=>d.date===today)||currentPlan.find(d=>d.items.some(it=>!isDone(it.key)))||currentPlan[0];document.getElementById('todayBox').innerHTML=todayObj?renderDay(todayObj):'<p>尚未產生進度。</p>';
+ const jump=Math.max(1,Number(document.getElementById('jumpDay').value||1));document.getElementById('planBox').innerHTML=currentPlan.filter(d=>d.day>=jump).map(renderDay).join('')||'<p>尚未產生進度。</p>';
+ renderRecord();}
+function renderRecord(){let rows=BOOKS.filter(b=>state.selected.includes(b.name)).map(b=>{let keys=Array.from({length:b.lifeCount},(_,i)=>b.name+'-'+(i+1));let d=keys.filter(k=>isDone(k)).length;let last=keys.map(k=>state.done[k]).filter(Boolean).sort().pop();let ok=d===b.lifeCount;return `<tr><td>${b.name}</td><td>${d}/${b.lifeCount}</td><td>${Math.round(d/b.lifeCount*100)}%</td><td>${ok?(last||'已完成').slice(0,10):'尚未完成'}</td></tr>`}).join('');document.getElementById('recordBox').innerHTML=`<table class="recordTable"><thead><tr><th>書卷</th><th>完成篇數</th><th>完成率</th><th>讀完日期</th></tr></thead><tbody>${rows}</tbody></table>`;}
+function showTab(t){['Today','Plan','Record'].forEach(x=>{document.getElementById('view'+x).classList.add('hidden');document.getElementById('tab'+x).classList.remove('active')});document.getElementById('view'+t[0].toUpperCase()+t.slice(1)).classList.remove('hidden');document.getElementById('tab'+t[0].toUpperCase()+t.slice(1)).classList.add('active');}
+function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='生命讀經進度備份.json';a.click();}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{state=JSON.parse(r.result);localStorage.setItem('lsPlannerState',JSON.stringify(state));location.reload();};r.readAsText(f);}
+function resetDone(){if(confirm('確定清除所有完成記錄？')){state.done={};localStorage.setItem('lsPlannerState',JSON.stringify(state));renderAll();}}
+window.onload=()=>{document.getElementById('startDate').value=state.startDate||fmtDate(new Date());document.getElementById('perDay').value=state.perDay||2;document.getElementById('skipRest').checked=!!state.skipRest;renderBooks();(state.rest||[]).forEach(v=>{const x=document.querySelector(`.rest[value="${v}"]`);if(x)x.checked=true});generatePlan();}
+</script>
+</body>
+</html>
